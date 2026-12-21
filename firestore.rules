@@ -1,0 +1,32 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isAdmin() {
+      return request.auth != null && request.auth.token.admin == true;
+    }
+    match /products/{productId} {
+      allow read: if true;
+      allow create, update, delete: if isAdmin();
+    }
+    match /orders/{orderId} {
+      // Public customers may submit orders. They cannot read or alter orders.
+      allow create: if request.resource.data.keys().hasAll([
+        'customerName','mobile','address','items','total','deliveryCharge','status','createdAt'
+      ])
+      && request.resource.data.customerName is string
+      && request.resource.data.customerName.size() <= 80
+      && request.resource.data.mobile is string
+      && request.resource.data.mobile.matches('^[0-9]{10}$')
+      && request.resource.data.address is string
+      && request.resource.data.address.size() <= 500
+      && request.resource.data.items is list
+      && request.resource.data.items.size() > 0
+      && request.resource.data.items.size() <= 30
+      && request.resource.data.total is number
+      && request.resource.data.total >= 0
+      && request.resource.data.deliveryCharge == 0
+      && request.resource.data.status == 'Received';
+      allow read, update, delete: if isAdmin();
+    }
+  }
+}

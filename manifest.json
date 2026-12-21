@@ -1,0 +1,9 @@
+{
+  "name": "Vrgavran Farm",
+  "short_name": "Vrgavran",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#ffd400",
+  "description": "Gavran chicken, eggs and chicks"
+}
